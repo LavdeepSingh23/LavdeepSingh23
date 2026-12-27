@@ -1,7 +1,8 @@
-"""Tiny 8-bit pixel SVG engine: 3px cells, 5x7 bitmap font, dark (space) and light (daylight sky) themes."""
+"""Tiny 8-bit pixel SVG engine: 5x7 bitmap font, dark (space) and light (daylight sky) themes.
+Everything is drawn in whole cells (1 cell = 1 SVG unit); generate_page.py scales the finished slice up."""
 import math, random, textwrap
 
-U = 3
+U = 1
 OVERFLOW = []
 
 G = {
@@ -52,6 +53,15 @@ G = {
 '?':[".###.","#...#","....#","...#.","..#..",".....","..#.."],
 '$':["..#..",".####","#.#..",".###.","..#.#","####.","..#.."],
 ' ':["....."]*7,
+'(':["...#.","..#..",".#...",".#...",".#...","..#..","...#."],
+')':[".#...","..#..","...#.","...#.","...#.","..#..",".#..."],
+'!':["..#..","..#..","..#..","..#..","..#..",".....","..#.."],
+"'":["..#..","..#..",".....",".....",".....",".....","....."],
+'#':[".#.#.",".#.#.","#####",".#.#.","#####",".#.#.",".#.#."],
+'@':[".###.","#...#","#.###","#.#.#","#.###","#....",".###."],
+'_':[".....",".....",".....",".....",".....",".....","#####"],
+'*':[".....","#.#.#",".###.","#####",".###.","#.#.#","....."],
+'~':[".....",".....",".#...","#.#.#","...#.",".....","....."],
 }
 _MAP = {"'": '', '"': '', '(': '', ')': '', '_': '-', '&': '+', ';': ',', '#': '', '!': '.', '@': '', '[': '', ']': '',
         '|': '/', '\\': '/', '*': '+', '=': '-', '<': '', '~': '-', '`': '', '{': '', '}': '', '^': '', '\t': ' ', '\n': ' '}
@@ -80,18 +90,24 @@ def text_cells(s, cx, cy, k=1):
     return cells
 
 def path_d(cells):
+    """Outline a set of cells as merged rectangles (runs repeated on consecutive rows are joined), which keeps files small."""
     rows = {}
     for x, y in cells: rows.setdefault(y, []).append(x)
-    out = []
+    done, live = [], {}
     for y in sorted(rows):
-        xs = sorted(rows[y]); s = p = xs[0]
+        xs = sorted(rows[y]); s = p = xs[0]; runs = []
         for x in xs[1:] + [None]:
             if x is None or x != p + 1:
-                n = p - s + 1
-                out.append(f'M{s*U} {y*U}h{n*U}v{U}h{-n*U}z')
+                runs.append((s, p - s + 1))
                 if x is not None: s = x
             if x is not None: p = x
-    return ''.join(out)
+        nxt = {}
+        for r in runs:
+            nxt[r] = live.pop(r) if r in live and live[r][1] == y else [y, y]
+            nxt[r][1] = y + 1
+        done += [(k, v) for k, v in live.items()]; live = nxt
+    done += list(live.items())
+    return ''.join(f'M{x} {y0}h{w}v{y1 - y0}h-{w}z' for (x, w), (y0, y1) in done)
 def P(cells, color): return f'<path d="{path_d(cells)}" fill="{color}"/>' if cells else ''
 def shift(cells, dx, dy): return {(x + dx, y + dy) for x, y in cells}
 BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]]

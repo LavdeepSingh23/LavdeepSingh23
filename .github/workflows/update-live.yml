@@ -2,11 +2,17 @@ name: Update live pixel page
 
 on:
   schedule:
-    - cron: "17 */3 * * *"   # every 3 hours, so the sky follows the time of day
+    - cron: "17 */6 * * *"   # every 6 hours
   workflow_dispatch:          # lets you run it by hand from the Actions tab
+  push:                       # rebuild after you edit the words or the art
+    branches: [main]
+    paths: ["scripts/**"]
 
 permissions:
   contents: write
+
+concurrency:
+  group: pixel-page
 
 jobs:
   update:
@@ -18,17 +24,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Rebuild the pixel page (sky, weather, streak, activity, contribution invaders)
+      - name: Rebuild the pixel page (activity, weather, day/night, contribution invaders)
         run: python scripts/generate_page.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_USER: ${{ github.repository_owner }}
-          TZ_OFFSET_MIN: "330"   # India time (UTC+5:30). Change this if you want another timezone.
+          TZ_OFFSET_MIN: "330"   # India time (UTC+5:30)
 
       - name: Commit updated page
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assests/page-light.svg assests/page-dark.svg
-          git diff --cached --quiet || git commit -m "update live pixel page"
-          git push
+          git add assets scripts/live_snapshot.json
+          git diff --cached --quiet || (git commit -m "update live pixel page" && git pull --rebase && git push)
