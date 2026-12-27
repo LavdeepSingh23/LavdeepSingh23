@@ -63,14 +63,15 @@ LINKS = [('dt', 'rl'), ('rl', 'ml'), ('ie', 'ml'), ('ev', 'ml'), ('ie', 'pca'), 
 
 CONTACT = [('linkedin', 'in', 'LINKEDIN', 'IN/LAVDEEP-SINGH-109802210'), ('github', 'code', 'GITHUB', 'LAVDEEPSINGH23'), ('email', 'mail', 'EMAIL', 'ITS.LAVDEEP.SINGH@GMAIL.COM')]
 
+SHOW_COMMITS = True                   # False hides the latest-commits list
 WEATHER_AT = ('30.34', '76.39')      # Patiala
 # =========================================================================== /CONTENT
 
-WC = 360                   # page width in pixel cells
-L, R = 24, 336             # content column
+WC = 450                   # page width in pixel cells
+L, R = 26, 424             # content column
 TRACK = 11                 # x of the path down the left side
 LINE = 11                  # body line pitch
-SCALE = 2.5                # 360 cells -> 900px
+SCALE = 2                  # 450 cells -> 900px
 TOTAL = 9                  # numbered sections
 USER = os.environ.get('GH_USER', 'LavdeepSingh23')
 TOKEN = os.environ.get('GITHUB_TOKEN', '')
@@ -527,7 +528,7 @@ def strip(s, y, kind, idx):
             cells = {(x, yy) for x in range(-64, WC + 64) for yy in range(top(x), yb + 5)}
             s.add(f'<g>{px.P(cells, col)}{px.P({(x, top(x)) for x in range(-64, WC + 64) if x % 9 < 5}, ed)}{move([(0, 0), (d, 0)], [0, 1], T)}</g>')
             if off == 9:
-                bx = 236; hull = {(bx + i, yb - 9 + j) for j in range(4) for i in range(j, 24 - j)}
+                bx = 300; hull = {(bx + i, yb - 9 + j) for j in range(4) for i in range(j, 24 - j)}
                 s.add(f'<g>{px.P(hull, "#c2553a")}{px.P(rect(bx + 11, yb - 25, 1, 16), "#8a5a2b")}{px.P({(bx + 12 + i, yb - 24 + j) for j in range(13) for i in range(0, 1 + j * 9 // 13)}, li)}'
                       f'{px.P({(bx + 10 - i, yb - 21 + j) for j in range(10) for i in range(0, 1 + j * 6 // 10)}, "#ff8a7a")}{move([(0, 0), (-3, 1), (-6, 0), (-3, -1), (0, 0)], [0, .25, .5, .75, 1], 6)}</g>')
         s.add(px.P({(x, yy) for x in range(WC) for yy in range(yb + 5, yb + 12) if px.bayer(x, yy) < 1 - (yy - yb - 4) / 8}, dt))
@@ -548,8 +549,8 @@ def strip(s, y, kind, idx):
     elif kind == 'moon':
         ftop = lambda x: int(yb - 5 - 3 * math.sin(x / 47 + 1) - 1.5 * math.sin(x / 15))
         ground(s, yb, lambda x: int(yb - 11 - 4 * math.sin(x / 70)), bk, yb + 2); ground(s, yb, ftop, fr, yb + 4); s.add(px.P({(x, ftop(x)) for x in range(WC)}, ed))
-        for cx, r in ((60, 7), (118, 4), (205, 9), (330, 5)): s.add(px.P({(x, yb + 1 + yy) for x in range(cx - r, cx + r) for yy in range(-1, 2) if abs(x - cx) < r - abs(yy) * 2}, dt))
-        fx, fy = 282, ftop(282); s.add(px.P(rect(fx, fy - 20, 1, 21), s.c('metal'))); s.add(px.P(rect(fx + 1, fy - 20, 11, 7), s.c('accent')))
+        for cx, r in ((60, 7), (118, 4), (225, 9), (410, 5)): s.add(px.P({(x, yb + 1 + yy) for x in range(cx - r, cx + r) for yy in range(-1, 2) if abs(x - cx) < r - abs(yy) * 2}, dt))
+        fx, fy = 352, ftop(352); s.add(px.P(rect(fx, fy - 20, 1, 21), s.c('metal'))); s.add(px.P(rect(fx + 1, fy - 20, 11, 7), s.c('accent')))
         rx, ry = 150, ftop(156)          # little rover
         body = px.P(rect(rx, ry - 8, 15, 4), s.c('metal')) + px.P(rect(rx + 10, ry - 13, 1, 5) | rect(rx + 9, ry - 14, 4, 2), s.c('metal_d')) + px.P({c for k in (0, 6, 12) for c in rect(rx + k, ry - 4, 3, 3)}, s.c('metal_d'))
         s.add(f'<g>{body}{move([(0, 0), (24, 0), (24, 0), (0, 0), (0, 0)], [0, .35, .5, .85, 1], 16)}</g>')
@@ -627,7 +628,7 @@ def scene_city(s, x, y, w, h):
 
 def scene_keys(s, x, y, w, h):
     """PopcornKeys: every key press pops."""
-    kx, ky = x + 12, y + 17; T = 4; m, d = s.c('metal'), s.c('metal_d'); s.add(px.P(px.cut_rect(kx - 4, ky - 4, kx + 119, ky + 28, [2, 1]), d)); rnd = random.Random(4)
+    kx, ky = x + (w - 115) // 2, y + 17; T = 4; m, d = s.c('metal'), s.c('metal_d'); s.add(px.P(px.cut_rect(kx - 4, ky - 4, kx + 119, ky + 28, [2, 1]), d)); rnd = random.Random(4)
     keys = [(kx + 1 + c * 11 + (r * 2), ky + r * 9, 9) for r in range(2) for c in range(10)] + [(kx + 1, ky + 18, 16), (kx + 20, ky + 18, 70), (kx + 93, ky + 18, 20)]
     hits = [3, 16, 8, 11, 5, 21, 1, 18]
     for i, (a, b, kw) in enumerate(keys):
@@ -719,11 +720,11 @@ def ridge(s,yb,h0,seed,col,snow=None,sharp=1.0,tile=WC,x1=WC):
 
 def hero(s):
     """Header: a cliff above a lake, with a huge moon (or sun) framing the avatar at middle right."""
-    p = PAL[s.theme]; dark = s.theme == 'dark'; H, yb = 190, 158; mx, my, mr = 288, 84, 43
-    s.text(DEGREE_LINE, L, 14, 1, 'dim')
+    p = PAL[s.theme]; dark = s.theme == 'dark'; H, yb = 202, 172; mx, my, mr = 364, 90, 46
+    s.text(DEGREE_LINE, L, 12, 1, 'dim')
     for i, w in enumerate(NAME.split()):
-        t = px.safe(w); s.add(px.P(px.text_cells(t, L + 2, 30 + i * 34, 4), s.c('accent'))); s.text(t, L, 27 + i * 34, 4, 'strong')
-    for i, (t, col) in enumerate(HERO_LINES): s.text(t, L, 98 + i * 12, 1, col)
+        t = px.safe(w); s.add(px.P(px.text_cells(t, L + 2, 29 + i * 42, 5), s.c('accent'))); s.text(t, L, 26 + i * 42, 5, 'strong')
+    for i, (t, col) in enumerate(HERO_LINES): s.text(t, L, 113 + i * 12, 1, col)
     # the disc: shaded edge, craters, and a dithered glow around it
     disc_ = {(x, y) for x in range(mx - mr, mx + mr + 1) for y in range(my - mr, my + mr + 1) if (x - mx) ** 2 + (y - my) ** 2 <= mr * mr + mr * .6}
     d = lambda x, y: math.hypot(x - mx, y - my)
@@ -732,37 +733,37 @@ def hero(s):
     edge = {(x, y) for x, y in disc_ if math.hypot(x - mx + 9, y - my + 9) > mr - 1 + px.bayer(x, y) * 7}
     art = (aurora(s, 0, 112, 16, 11, .95) if dark else '') + (px.P({(x, y) for x in range(mx - mr - 4, mx + mr + 5) for y in range(my - mr - 4, my + mr + 5) if d(x, y) < mr + 3.5}, '#1a2058') if dark else '') + px.P(glow, gl) + px.P(disc_, base)
     if dark: art += px.P((disc(mx - 27, my - 18, 5) | disc(mx + 30, my - 9, 4) | disc(mx - 33, my + 8, 3) | disc(mx + 8, my - 37, 3) | disc(mx + 35, my + 12, 3) | disc(mx - 14, my - 35, 2)) & disc_, spot)
-    s.cur.sky_art = art + px.P(edge, lo); s.occupy(mx - mr - 3, my - mr - 3, mx + mr + 3, my + mr + 3); s.occupy(0, 132, WC, H + 8)
+    s.cur.sky_art = art + px.P(edge, lo); s.occupy(mx - mr - 3, my - mr - 3, mx + mr + 3, my + mr + 3); s.occupy(0, 146, WC, H + 8)
     s.add(ridge(s, yb, 24, 21, p['m'][0], p['tip']) + ridge(s, yb, 18, 6, p['m'][1], p['snow']) + ridge(s, yb, 10, 14, p['m'][2])); s.add(px.P(rect(0, yb, WC, H - yb), p['lake'])); rnd = random.Random(3)
     for k in range(4):                                                            # glints on the water
         c = set()
-        for _ in range(26): c |= rect(rnd.randint(0, 236), rnd.randint(yb + 2, H - 8), rnd.randint(3, 12), 1)
+        for _ in range(26): c |= rect(rnd.randint(0, 312), rnd.randint(yb + 2, H - 8), rnd.randint(3, 12), 1)
         s.add(f'<g>{px.P(c, _lerp(p["lake"], p["gl"], .18 + .12 * k))}{anim("opacity", [1, .2, 1], [0, .5, 1], round(2.6 + k * .7, 1), False, k * .6 + .1)}</g>')
     rnd = random.Random(9); land = p['m'][3] if dark else '#2f5a4c'
-    for x in range(4, 170, 11):                                                   # pines on the near shore
+    for x in range(4, 236, 11):                                                   # pines on the near shore
         x += rnd.randint(-3, 3); h = rnd.randint(13, 22); by = H - 10 + rnd.randint(-2, 2)
         s.add(px.P({(x + a, by - h + j) for j in range(h) for a in range(-int((j % 6) * .7 + j * .16), int((j % 6) * .7 + j * .16) + 1)} | rect(x, by, 1, 5), land))
     s.add(px.P({(x, y) for x in range(WC) for y in range(int(H - 7 - 2 * math.sin(x / 19)), H)}, land))
-    s.add(avatar_svg(s.theme, mx - 34, 57, False))
+    s.add(avatar_svg(s.theme, mx - 34, 62, False))
     # the cliff he stands behind: ledges, cracks and a grassy lip
-    top = lambda x: round(116 + 1.6 * math.sin(x / 6) + 1.1 * math.sin(x / 2.7) + max(0, 246 - x) * .9); wall = lambda y: 232 - (y - 128) * .30 + 3 * math.sin(y / 5) + 2 * math.sin(y / 2.2)
-    cl = {(x, y) for x in range(200, WC) for y in range(top(x), H) if x > wall(y)}; rock, hi, lo2 = ('#111a45', '#26336f', '#0a1030') if dark else ('#7c8f86', '#a9bcae', '#5c6f69')
+    top = lambda x: round(124 + 1.6 * math.sin(x / 6) + 1.1 * math.sin(x / 2.7) + max(0, 318 - x) * .9); wall = lambda y: 304 - (y - 136) * .30 + 3 * math.sin(y / 5) + 2 * math.sin(y / 2.2)
+    cl = {(x, y) for x in range(272, WC) for y in range(top(x), H) if x > wall(y)}; rock, hi, lo2 = ('#111a45', '#26336f', '#0a1030') if dark else ('#7c8f86', '#a9bcae', '#5c6f69')
     s.add(px.P(cl, rock)); rnd = random.Random(12); ledge, crack = set(), set()
-    for _ in range(34):
-        a, b = rnd.randint(214, WC), rnd.randint(128, H - 4); n = rnd.randint(5, 18); ledge |= {(a + i, b + (i * 3 // n)) for i in range(n)}; crack |= {(a + i, b + 1 + (i * 3 // n)) for i in range(n)} | {(a + n, b + 1 + j) for j in range(rnd.randint(2, 7))}
+    for _ in range(40):
+        a, b = rnd.randint(286, WC), rnd.randint(137, H - 4); n = rnd.randint(5, 18); ledge |= {(a + i, b + (i * 3 // n)) for i in range(n)}; crack |= {(a + i, b + 1 + (i * 3 // n)) for i in range(n)} | {(a + n, b + 1 + j) for j in range(rnd.randint(2, 7))}
     rim = {q for q in cl if (q[0] - 1, q[1]) not in cl or (q[0] - 2, q[1]) not in cl}
     s.add(px.P(crack & cl, lo2)); s.add(px.P((ledge | rim) & cl, hi)); tops = {}
     for x, y in cl: tops[x] = min(tops.get(x, 999), y)
-    xs = [x for x in tops if x > 238]; s.add(px.P({(x, tops[x] + j) for x in xs for j in range(3 + (x * 7 % 5) // 2)}, p['gr'])); tuft = {(x + a, tops[x] - b) for x in rnd.sample(xs, 22) for a, b in ((0, 1), (0, 2), (1, 3), (-1, 1))}
+    xs = [x for x in tops if x > 310]; s.add(px.P({(x, tops[x] + j) for x in xs for j in range(3 + (x * 7 % 5) // 2)}, p['gr'])); tuft = {(x + a, tops[x] - b) for x in rnd.sample(xs, 22) for a, b in ((0, 1), (0, 2), (1, 3), (-1, 1))}
     s.add(px.P({(x, tops[x]) for x in xs} | tuft, p['ge']))
     for k in range(9):                                                            # fireflies
-        x, y = rnd.randint(150, 345), rnd.randint(134, H - 14); s.add(f'<g><g>{px.P(rect(x, y, 1, 1), "#ffe28a")}{anim("opacity", [0, 1, 0], [0, .5, 1], round(rnd.uniform(1.8, 3.6), 1), False, rnd.uniform(.1, 3))}</g>{move([(0, 0), (4, -5), (8, 0), (0, 0)], [0, .35, .7, 1], 7)}</g>')
+        x, y = rnd.randint(200, 440), rnd.randint(146, H - 14); s.add(f'<g><g>{px.P(rect(x, y, 1, 1), "#ffe28a")}{anim("opacity", [0, 1, 0], [0, .5, 1], round(rnd.uniform(1.8, 3.6), 1), False, rnd.uniform(.1, 3))}</g>{move([(0, 0), (4, -5), (8, 0), (0, 0)], [0, .35, .7, 1], 7)}</g>')
     s.add(px.P({(x, y) for x in range(WC) for y in range(int(H - 7 - 2 * math.sin(x / 19)), H + 8) if y < H or px.bayer(x, y) < 1 - (y - H + 1) / 9}, land))   # shoreline, fading into the page
     return H + 8
 
 def world_map(s, y):
     """Papers and projects as stars, joined through the skills they share. Each one lights up its links in turn."""
-    c = s.c; H = 188; s.panel(L, y, R - L, H); at = lambda k: (L + WORLD[k][0], y + WORLD[k][1]); kind = lambda k: WORLD[k][3]; tone = dict(paper='goldf', project='accent', next='c1')
+    c = s.c; H = 188; s.panel(L, y, R - L, H); at = lambda k: (L + WORLD[k][0] * (R - L) // 312, y + WORLD[k][1]); kind = lambda k: WORLD[k][3]; tone = dict(paper='goldf', project='accent', next='c1')
     for a, b in LINKS: s.add(px.P({(u, w) for u, w in seg(*at(a), *at(b)) if 'next' not in (kind(a), kind(b)) or (u + w) % 5 < 3}, c('divider')))
     cyc = [k for k in ('dt', 'ie', 'en', 'so', 'ac', 'ca', 'ev') if k in WORLD]; n = len(cyc); T = 2 * n
     for i, k in enumerate(cyc):
@@ -785,7 +786,7 @@ LEVELS = {'dark': ['#5b2a5e', '#9a3a7c', '#e0527a', '#ff8a7a'], 'light': ['#8fdc
 def game(s, live, y0):
     """Contribution invaders: the ship clears the last 12 months, shot by shot."""
     keep = 52; off = max(0, live['cols'] - keep); cells = [(c - off, r, l) for c, r, l in live['cells'] if c >= off]
-    pitch, body, cols = 6, 5, min(keep, live['cols']); x0 = L + (R - L - (cols * pitch - 1)) // 2; ys = y0 + 7 * pitch + 5
+    pitch, body, cols = 7, 6, min(keep, live['cols']); x0 = L + (R - L - (cols * pitch - 1)) // 2; ys = y0 + 7 * pitch + 5
     s.occupy(x0 - 1, y0 - 1, x0 + cols * pitch, ys + 7); box = lambda c, r: rect(x0 + c * pitch, y0 + r * pitch, body, body)
     s.add(px.P({c for a in range(cols) for b in range(7) for c in box(a, b)}, s.c('empty')))
     tg = {}
@@ -850,9 +851,9 @@ def layout(s, live, wx):
         s.add(px.P(px.icon_cells(P_['icon'], X, y - 1, 2), c('goldf'))); s.text(P_['award'], X + 24, y, 2, 'gold'); s.text(P_['where'], X + 24, y + 18, 1, 'ink')
         for k, (a, b) in enumerate(((X + 20, y), (X - 4, y + 14), (X1 - 6, y + 2), (X1 - 20, y + 10))): s.add(f'<path d="{px.path_d({(a, b), (a - 1, b), (a + 1, b), (a, b - 1), (a, b + 1)})}" fill="{c("gold")}">{s.blink(1.4, 2.8, random.Random(k + i * 9))}</path>')
         y = s.para(P_['title'], X, y + 32, X1, 'strong') + 2; s.dotted(X, X1, y); y += 7
-        if P_['scene'] == 'robot': scene_robot(s, X, y - 3, 158, 62)
-        else: scene_race(s, X, y, 157, 62)
-        bx = X + 170; s.text(P_['big'], bx, y, 3, 'gold')
+        if P_['scene'] == 'robot': scene_robot(s, X, y - 3, 216, 62)
+        else: scene_race(s, X, y, 212, 62)
+        bx = X + 232; s.text(P_['big'], bx, y, 3, 'gold')
         for k, l in enumerate(P_['notes']): s.text(l, bx, y + 28 + k * LINE, 1, 'ink' if k == 0 else 'dim', R - 2)
         y += 66; s.dotted(X, X1, y); y += 7; s.text(P_['line'], X, y, 1, 'accent'); y = kv('WITH', P_['team'], y + 12, X, 30, X1, 'dim', 'dim') + 4
         mark = len(s.content); s.panel(L, ptop, R - L, y - ptop, True); pan = s.content[mark:]; del s.content[mark:]; s.content[at:at] = pan
@@ -860,18 +861,18 @@ def layout(s, live, wx):
 
     # ---------------------------------------------------------------- 03 projects: every card is its own slice (= its own link)
     s.begin('campuscare', y); y = heading('SIDE QUESTS', 'flag', y + 6)
-    H = 90; s.panel(L, y, R - L, H); scene_nfc(s, R - 132, y + 11, 124, 74); X = L + 10; yy = y + 9; s.text('CAMPUSCARE', X, yy, 2, 'strong'); yy += 19
+    H = 74; s.panel(L, y, R - L, H); scene_nfc(s, R - 132, y + 3, 124, 74); X = L + 10; yy = y + 9; s.add(px.P(rect(X, yy, 3, 7), c('accent'))); s.text('CAMPUSCARE', X + 7, yy, 1, 'strong'); yy += 13
     s.text('NFC CLINIC CHECK-IN', X, yy, 1, 'accent'); yy = s.para('LIVE CLINIC QUEUE, DIGITAL PRESCRIPTIONS, ALLERGY ALERTS.', X, yy + 13, R - 138) + 3
     s.para('FASTAPI . REACT . REDIS', X, yy, R - 138, 'dim'); y += H + 4; s.end(y)
     cards = [('enerlytics', 'ENERLYTICS', '52,585 BUILDINGS', '4 BEHAVIOURAL SEGMENTS, $0.3M POTENTIAL SAVING.', 'PCA . K-MEANS', scene_city),
              ('popcorn', 'POPCORNKEYS', '108 KB, 0 AUDIO FILES', 'LIVE-SYNTHESIZED SWITCH SOUND, 13 PROFILES.', 'C# . WASAPI . WINDOWS', scene_keys),
              ('dedupe', 'SO-DEDUPE', 'DUPLICATE QUESTIONS', 'SENTENCE EMBEDDINGS VS A TF-IDF BASELINE.', 'SENTENCE-BERT . DBSCAN', scene_merge),
              ('acadhub', 'ACADHUB', '12-TABLE SCHEMA', 'ROLE-BASED ACCESS, TRIGGERS, PROCEDURES.', 'MYSQL . PL/SQL', scene_db)]
-    H = 131
+    H = 127
     for i, (sl, name, stat, desc, tags, fn) in enumerate(cards):
-        lft = i % 2 == 0; x0, x1 = (0, WC // 2) if lft else (WC // 2, WC); s.begin(sl, y, x0, x1); cx = L if lft else WC // 2 + 3; cw = 153
+        lft = i % 2 == 0; x0, x1 = (0, WC // 2) if lft else (WC // 2, WC); s.begin(sl, y, x0, x1); cx = L if lft else WC // 2 + 4; cw = 195
         s.panel(cx, y + 3, cw, H); fn(s, cx + 7, y + 9, cw - 14, 46); s.dotted(cx + 7, cx + cw - 7, y + 59); yy = y + 66; X = cx + 8
-        s.text(name, X, yy, 2, 'strong', cx + cw - 4); s.text(stat, X, yy + 18, 1, 'accent', cx + cw - 4); yy = s.para(desc, X, yy + 30, cx + cw - 7, 'ink', cx + cw - 5) + 2
+        s.add(px.P(rect(X, yy, 3, 7), c('accent'))); s.text(name, X + 7, yy, 1, 'strong', cx + cw - 4); s.text(stat, X, yy + 12, 1, 'accent', cx + cw - 4); yy = s.para(desc, X, yy + 24, cx + cw - 7, 'ink', cx + cw - 5) + 2
         s.text(tags, X, yy, 1, 'dim', cx + cw - 4)
         s.end(y + H + 5)
         if not lft: y += H + 5
@@ -880,12 +881,12 @@ def layout(s, live, wx):
     # ---------------------------------------------------------------- 04 wins
     s.begin('wins', y); y = heading('LOOT', 'trophy', y + 6)
     for i, (ic, lab, title, sub) in enumerate(WINS):
-        x = L + (i % 2) * 159; yy = y + (i // 2) * 51; s.panel(x, yy, 153, 46, True); LOOT[ic](s, x + 7, yy + 7)
-        s.text(lab, x + 41, yy + 7, 1, 'gold'); s.text(title, x + 41, yy + 19, 1, 'strong'); s.text(sub, x + 41, yy + 31, 1, 'dim', x + 151)
-        for k, (a, b) in enumerate(((x + 146, yy + 7), (x + 139, yy + 13))): s.add(f'<path d="{px.path_d({(a, b), (a - 1, b), (a + 1, b), (a, b - 1), (a, b + 1)})}" fill="{c("gold")}">{s.blink(1.6, 3.2, random.Random(i * 2 + k))}</path>')
+        x = L + (i % 2) * 203; yy = y + (i // 2) * 51; s.panel(x, yy, 195, 46, True); LOOT[ic](s, x + 7, yy + 7)
+        s.text(lab, x + 41, yy + 7, 1, 'gold'); s.text(title, x + 41, yy + 19, 1, 'strong'); s.text(sub, x + 41, yy + 31, 1, 'dim', x + 193)
+        for k, (a, b) in enumerate(((x + 188, yy + 7), (x + 180, yy + 13))): s.add(f'<path d="{px.path_d({(a, b), (a - 1, b), (a + 1, b), (a, b - 1), (a, b + 1)})}" fill="{c("gold")}">{s.blink(1.6, 3.2, random.Random(i * 2 + k))}</path>')
     y += 108; s.text('ALSO COLLECTED', L, y, 1, 'label'); y += 14
     for i, (ic, t, sub) in enumerate(ALSO):
-        x = L + (i % 2) * 159; yy = y + (i // 2) * 22; s.add(px.P(px.icon_cells(ic, x + 2, yy + 5, 1), c('label'))); s.text(t, x + 16, yy, 1, 'ink'); s.text(sub, x + 16, yy + 10, 1, 'dim')
+        x = L + (i % 2) * 203; yy = y + (i // 2) * 22; s.add(px.P(px.icon_cells(ic, x + 2, yy + 5, 1), c('label'))); s.text(t, x + 16, yy, 1, 'ink'); s.text(sub, x + 16, yy + 10, 1, 'dim')
     y = strip(s, y + 22 * ((len(ALSO) + 1) // 2) - 4, 'peak', 3); s.end(y)
 
     # ---------------------------------------------------------------- 05 career as a loss curve
@@ -929,11 +930,11 @@ def layout(s, live, wx):
     s.begin('live', y); y = heading('LIVE ACTIVITY', 'pulse', y + 6); d_ = live['updated']; fresh = live['source'] == 'live'
     s.text(str(live['total']), L, y, 3, 'strong'); s.text('CONTRIBUTIONS IN 12 MONTHS', L + px.tw(str(live['total']), 3) + 9, y + 2, 1, 'ink')
     tail = 'LIVE' if fresh else f'AS OF {d_.day} {MON[d_.month - 1]} {d_.year}'
-    if fresh: tail = f'CURRENT STREAK: {live["streak"]} DAYS' if live['streak'] else 'UPDATED TODAY'
+    if fresh: tail = f'CURRENT STREAK: {live["streak"]} DAY{"S" * (live["streak"] != 1)}' if live['streak'] else 'UPDATED TODAY'
     s.text(tail, L + px.tw(str(live['total']), 3) + 9, y + 13, 1, 'dim'); y += 32
-    if live['commits']:                                                          # empty panels are simply not drawn
+    if live['commits'] and SHOW_COMMITS:                                                          # empty panels are simply not drawn
         s.text('LATEST COMMITS', L, y, 1, 'label'); y += 13
-        for cm in live['commits'][:3]: s.text(px.clip(cm['repo'], 38), L, y, 1, 'accent'); s.text_r(fmt(cm['date']), R, y, 1, 'dim'); s.text(px.clip(cm['msg'], 51), L, y + 10, 1, 'ink'); y += 23
+        for cm in live['commits'][:3]: s.text(px.clip(cm['repo'], 50), L, y, 1, 'accent'); s.text_r(fmt(cm['date']), R, y, 1, 'dim'); s.text(px.clip(cm['msg'], 66), L, y + 10, 1, 'ink'); y += 23
         y += 3
     s.text('CONTRIBUTION INVADERS', L, y, 1, 'gold'); s.text_r('LAST 12 MONTHS', R, y, 1, 'dim'); y = game(s, live, y + 13)
     y = strip(s, y, 'moon', 7); s.end(y)
@@ -945,7 +946,7 @@ def layout(s, live, wx):
         s.add(f'<g>{px.P(px.text_cells(">", R - 14, y + 11), c("accent"))}{move([(0, 0), (3, 0), (0, 0)], [0, .5, 1], 1.2)}</g>'); y += 31; s.end(y)
     s.begin('end', y)
     tops = {'light': ['#7be08f', '#4cc06b', '#2f9e57'], 'dark': ['#0d1330', '#141d44', '#1c2a5e']}[s.theme]; hc = y + 44; s.occupy(0, y, WC, hc)
-    if s.theme == 'light': sun = {(a, b) for a, b in disc(292, y + 22, 15) if not (b > y + 18 and b % 4 == 0)}; s.add(px.P(sun, '#ff8a3c') + px.P({(a, b) for a, b in sun if b < y + 16 and a < 292}, '#ffb347'))
+    if s.theme == 'light': sun = {(a, b) for a, b in disc(364, y + 22, 15) if not (b > y + 18 and b % 4 == 0)}; s.add(px.P(sun, '#ff8a3c') + px.P({(a, b) for a, b in sun if b < y + 16 and a < 364}, '#ffb347'))
     for i, col in enumerate(tops):
         s.add(px.P({(x, yy) for x in range(WC) for yy in range(int(y + 20 + i * 7 - 8 * math.sin(x / (31 + i * 9) + i * 1.7) * .6 - 2.5 * math.sin(x / (11 + i * 3) + i)), hc)}, col))
     s.end(hc); s.hc = hc
